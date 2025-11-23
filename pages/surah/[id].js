@@ -9,9 +9,10 @@ export async function getServerSideProps({ params }) {
     }
 
     const json = await res.json();
+    const data = json.data;
 
     return {
-      props: { surah: json.data },
+      props: { surah: data },
     };
   } catch (error) {
     console.error("DETAIL ERROR:", error);
@@ -20,28 +21,33 @@ export async function getServerSideProps({ params }) {
 }
 
 export default function SurahPage({ surah }) {
-  if (!surah) return <Box p="20px">Surah tidak ditemukan.</Box>;
+  if (!surah)
+    return <Box p="20px">Surah tidak ditemukan atau API error.</Box>;
 
   return (
     <Box p="20px">
+      {/* NAMA SURAH */}
       <Text fontSize="2xl" fontWeight="bold">
-        {surah.name.long}
+        {surah.name_translations.id}
       </Text>
 
-      <Text mt="5px" fontStyle="italic">
-        {surah.translation.id}
+      {/* ARAB */}
+      <Text mt="5px" fontSize="28px" fontWeight="bold">
+        {surah.name}
       </Text>
 
-      <Text mt="10px">Total Ayat: {surah.numberOfVerses}</Text>
+      {/* TOTAL AYAT */}
+      <Text mt="10px">Total Ayat: {surah.number_of_ayah}</Text>
 
       <hr style={{ margin: "20px 0" }} />
 
-      {surah.verses.map((v) => (
-        <Box key={v.number.inSurah} mb="25px">
+      {/* AYAT */}
+      {surah.ayahs.map((v) => (
+        <Box key={v.number} mb="25px">
           <Text fontSize="32px" dir="rtl">
-            {v.text.arab}
+            {v.arab}
           </Text>
-          <Text mt="10px">{v.translation.id}</Text>
+          <Text mt="10px">{v.translation_id}</Text>
         </Box>
       ))}
     </Box>
