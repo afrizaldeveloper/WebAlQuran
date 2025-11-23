@@ -1,18 +1,29 @@
 import { Box, Text } from "@chakra-ui/react";
 
-export async function getServerSideProps({ params }) {
+export async function getStaticPaths() {
+  // Generate 1–114 semua surah
+  const paths = Array.from({ length: 114 }, (_, i) => ({
+    params: { id: String(i + 1) },
+  }));
+
+  return {
+    paths,
+    fallback: "blocking",
+  };
+}
+
+export async function getStaticProps({ params }) {
   try {
     const res = await fetch(`https://api.quran.gading.dev/surah/${params.id}`);
 
-    if (!res.ok) {
-      return { notFound: true };
-    }
+    if (!res.ok) return { notFound: true };
 
     const json = await res.json();
-    const data = json.data;
+    const surah = json.data;
 
     return {
-      props: { surah: data },
+      props: { surah },
+      revalidate: 60, // ISR: update setiap 1 menit
     };
   } catch (error) {
     console.error("DETAIL ERROR:", error);
@@ -26,28 +37,31 @@ export default function SurahPage({ surah }) {
 
   return (
     <Box p="20px">
-      {/* NAMA SURAH */}
+      {/* Nama Surah */}
       <Text fontSize="2xl" fontWeight="bold">
-        {surah.name_translations.id}
+        {surah.name.long}
       </Text>
 
-      {/* ARAB */}
-      <Text mt="5px" fontSize="28px" fontWeight="bold">
-        {surah.name}
+      {/* Terjemahan */}
+      <Text mt="5px" fontStyle="italic">
+        {surah.translation.id}
       </Text>
 
-      {/* TOTAL AYAT */}
-      <Text mt="10px">Total Ayat: {surah.number_of_ayah}</Text>
+      {/* Total Ayat */}
+      <Text mt="10px">Total Ayat: {surah.numberOfVerses}</Text>
 
       <hr style={{ margin: "20px 0" }} />
 
-      {/* AYAT */}
-      {surah.ayahs.map((v) => (
-        <Box key={v.number} mb="25px">
+      {/* Ayat */}
+      {surah.verses.map((v) => (
+        <Box key={v.number.inSurah} mb="25px">
+          {/* Ayat Arab */}
           <Text fontSize="32px" dir="rtl">
-            {v.arab}
+            {v.text.arab}
           </Text>
-          <Text mt="10px">{v.translation_id}</Text>
+
+          {/* Terjemahan */}
+          <Text mt="10px">{v.translation.id}</Text>
         </Box>
       ))}
     </Box>
